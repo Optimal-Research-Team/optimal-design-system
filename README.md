@@ -9,6 +9,10 @@ The two surfaces share brand DNA — the same **dark forest green** (`#2C4E25`),
 
 ---
 
+## v1.5.1 (Nov 15, 2026)
+
+- **Fig 2 (InBody 580, the glass body standing on the scanner) is withdrawn.** Peter cut it on Nov 15: `assets/illustration/figures/02-inbody-580.webp` is gone, and the figure is gone from the gallery, the reception TV and the website handoff too. Don't use it, or redraw it, anywhere. For the InBody, use the photos or E1, the 3-D machine.
+
 ## What's new in v1.5 (Oct 25, 2026)
 
 Film and fluted glass, from the Women's Health Assessment results page: a looping brand film seen through reeded glass, with frosted panes for figures over it, after Function Health's hero.
@@ -95,7 +99,7 @@ The illustration, motion and social layer, built for the @beoptimal.ca Instagram
 
 - **Engraved plates.** `assets/illustration/plates/`: sage steel-plate engravings of organs (blood, heart, thyroid, liver, kidney, pancreas, ovary, testis, lymph, bladder, electrolytes, nutrients) and a lakeshore. Each comes in green ink for cream grounds and `-cream` ink for forest grounds. They first appeared on the longevity results page.
 - **Engravings.** `assets/illustration/engravings/`: the IV iron set (iron tablets, gut wall, stomach, IV bag, vein with red cells, liver, test tubes, figures of women), plus ApoB particles and arterial plaque. Same ink and both variants.
-- **Isometric figures.** `assets/illustration/figures/`: still frames of the 15 interactive anatomy figures from [optimal-anatomy-figures](https://optimal-research-team.github.io/optimal-anatomy-figures/), as transparent images. Embed the live versions from that repo, and never recolour them.
+- **Isometric figures.** `assets/illustration/figures/`: still frames of the 14 interactive anatomy figures from [optimal-anatomy-figures](https://optimal-research-team.github.io/optimal-anatomy-figures/), as transparent images. Embed the live versions from that repo, and never recolour them.
 - **Social layer.** `social.css`: 1080px frames (post 1080×1350, story/reel 1080×1920), safe areas, forest hairline hatching, ring accents, capsules over photos, hatched stat numerals, the keyword pill and the photo grade.
 - **Grain.** `assets/textures/grain-1024.png`. Social and photo exports take a mild monochrome film grain, about 8/255 on photos and 6/255 on flat grounds, applied at export and never to UI. This is a deliberate change (Peter, Oct 12) to the original "no grain" rule, and it covers social only.
 - Previews: `preview/illustration.html` and `preview/social.html`.
