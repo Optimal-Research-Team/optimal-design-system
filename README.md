@@ -9,6 +9,30 @@ The two surfaces share brand DNA — the same **dark forest green** (`#2C4E25`),
 
 ---
 
+## What's new in v1.6 (Dec 2, 2026)
+
+Frosted glass, from the membership page redesign: cream glass panes over real clinic photos, tiles lit by a blurred photo, and six glass panels that show how a promise works.
+
+- **`glass.css`**: the pane (`.frost`, `.frost--solid`, `.frost--night`), the chrome that sits on photos (`.frost-capsule`, `.frost-chip` with `.frost-dot`, `.frost-quote`), the lit tile (`.lit` with an `<img class="lit-src">` and `--lit-tint`), six panels (`.gp-cal` next openings, `.gp-prov` same provider, `.gp-visits` in clinic or video, `.gp-time` visit length, `.gp-ref` referral steps, `.gp-chat` a message exchange) and the motion that goes with them. Tokens: `--frost-bg`, `--frost-blur`, `--frost-edge`, `--frost-ink`, `--frost-muted`, `--radius-frost` (22px).
+- **`assets/glass/optimal-glass.js`** (no dependencies): adds `.is-in` to each `.reveal` the first time it scrolls into view, which plays its animation once. `OptimalGlass.replay(el)` plays one again, for tabs and steppers. Without the script nothing is hidden.
+- **`assets/glass/`**: two clinic photos (`lounge.webp`, `corridor.webp`) and five 240px sources for lit tiles (`lounge-s`, `lounge-wide-s`, `lounge-desk-s`, `reception-s`, `exam-s`).
+- Preview: `preview/glass.html`.
+
+**Which glass**
+- `.glass` (film.css, v1.5) is the forest pane over the brand film.
+- `.frost` (glass.css) is the cream pane for photos and lit tiles on light pages. `.frost--night`, or `night` on the tile, is the same pane for forest sections.
+
+**Rules for frosted glass**
+- Glass needs something behind it: a real photo, or a `.lit` tile. Never on flat cream, where it reads as a grey box.
+- A lit tile is a real photo of the clinic, 240px wide, blurred 26px, with a tint and grain. Pick the photo for its colour (wood, green tile, daylight). It is light, not a picture, so it does not count as showing that room again.
+- Capsules, not scrims, still holds. A pane holds one idea and is never wider than its content needs. A full-bleed photo may carry one large sheet for the headline (the "through the glass" hero); nothing else on that screen is glass except capsules.
+- No more than two layers of glass, and panes do not overlap each other.
+- Text on glass is 13px or larger, labels 600 weight. The title and paragraph for a tile sit below it on the page, not on the glass. Over a busy photo, use `.frost--solid` for a pane with small text.
+- One ring per section, as always. Inside a panel the ring marks the one thing that matters (tomorrow, in next openings).
+- A panel shows how something works with true details only. Numbers come from the page. No real patient, and no named clinician: use the `NP` badge. Chat lines and other illustrated words need sign-off.
+- Motion: a panel plays once when it scrolls in, under 3 seconds, staggered. Only a state switch may loop (in clinic / video). Floating chrome moves 6px at most. Reduced motion and no JavaScript show the finished state.
+- On a phone a panel fits 300px, and next openings shows five days.
+
 ## v1.5.1 (Nov 15, 2026)
 
 - **Fig 2 (InBody 580, the glass body standing on the scanner) is withdrawn.** Peter cut it on Nov 15: `assets/illustration/figures/02-inbody-580.webp` is gone, and the figure is gone from the gallery, the reception TV and the website handoff too. Don't use it, or redraw it, anywhere. For the InBody, use the photos or E1, the 3-D machine.

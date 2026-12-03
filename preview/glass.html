@@ -1,0 +1,97 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frosted glass · panes, lit tiles and glass panels</title>
+<link href="https://fonts.googleapis.com/css2?family=Castoro:ital@0;1&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../colors_and_type.css">
+<link rel="stylesheet" href="../glass.css">
+<script src="../assets/glass/optimal-glass.js" defer></script>
+<style>
+ html,body{margin:0;padding:0;width:700px;background:#FFFCF7;font-family:'Public Sans',sans-serif;letter-spacing:-0.02em;color:#252525}
+ .wrap{padding:24px;display:flex;flex-direction:column;gap:22px}
+ .lab{font-size:11px;color:#76736D;text-transform:uppercase;font-weight:600;letter-spacing:.06em;margin:0 0 8px}
+ .note{font-size:12px;color:#76736D;line-height:1.5;border:1px dashed #76736D;border-radius:6px;padding:14px 16px}
+ .note b{color:#252525;font-weight:500}
+ .photo{clear:both;position:relative;height:360px;border-radius:22px;overflow:hidden}
+ .photo>img{width:100%;height:100%;object-fit:cover;display:block}
+ .photo .frost-chip{position:absolute;left:14px;top:14px}
+ .photo .frost-capsule{position:absolute;right:14px;top:14px}
+ .photo .frost-quote{position:absolute;left:14px;bottom:14px;width:270px}
+ .photo .gp-cal{position:absolute;right:14px;bottom:14px;width:330px}
+ .photo .gp-cal .gp-day{height:42px;font-size:10.5px}
+ .photo .gp-dow,.photo .gp-days{grid-template-columns:repeat(5,1fr)}
+ .photo .gp-dow span:nth-child(n+6),.photo .gp-day.is-weekend{display:none}
+ .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+ .tile{height:250px;border-radius:20px;display:flex;align-items:center;justify-content:center}
+ .tile.wide{grid-column:span 2;height:230px}
+ .cap{margin:6px 2px 0;font:10.5px/1.3 ui-monospace,Menlo,monospace;color:#76736D}
+ .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .flat{height:150px;border-radius:14px;background:#FFFCF7;box-shadow:inset 0 0 0 1px #E7E2D9;display:flex;align-items:center;justify-content:center}
+ .flat .frost,.ok .frost{padding:14px 18px;font-size:13px;font-weight:600}
+ .ok{height:150px;border-radius:14px;display:flex;align-items:center;justify-content:center}
+ .verdict{margin:6px 2px 0;font-size:12px;color:#76736D}
+ .verdict b{color:#252525;font-weight:600}
+ table{width:100%;border-collapse:collapse;font-size:12px}
+ td{padding:7px 0;border-top:1px solid #E7E2D9;vertical-align:top} td:first-child{font:11px ui-monospace,Menlo,monospace;color:#76736D;width:190px}
+ button.re{border:0;border-radius:9999px;padding:6px 12px;background:#fff;box-shadow:0 0 0 1px rgba(44,78,37,.25);font:600 11.5px 'Public Sans',sans-serif;color:#2C4E25;cursor:pointer;float:right;margin-top:-4px}
+</style></head><body><div class="wrap">
+
+<div class="note"><b>Frosted glass needs something behind it.</b> Put <code>.frost</code> over a real photo, or over a <code>.lit</code> tile (a small real photo, blurred, with a tint and grain). On flat cream it reads as a grey box, so don't. Light frost on light pages, <code>.frost--night</code> on forest. The forest pane over the brand film is still <code>.glass</code> in film.css.</div>
+
+<div><p class="lab">.frost on a photo · chip, capsule, quote and a panel <button class="re" onclick="document.querySelectorAll('.reveal').forEach(OptimalGlass.replay)">Replay</button></p>
+<div class="photo reveal">
+  <img src="../assets/glass/lounge.webp" alt="The lounge at Optimal's Barrie clinic">
+  <div class="frost frost-chip" data-float style="--d:1"><span class="frost-dot"></span><span><b>Now accepting members</b>Barrie · in-person and virtual</span></div>
+  <span class="frost frost-capsule" data-rise style="--d:2">Lounge</span>
+  <div class="frost frost-quote" data-float style="--d:3"><span class="frost-stars">★★★★★</span><q>I have never waited more than 2 days to get in.</q><small>Terry Menagh · Google review</small></div>
+  <div class="gp gp-cal frost frost--solid gp-rise">
+    <div class="gp-row"><b>Next openings</b><span>This week</span></div>
+    <div class="gp-dow"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+    <div class="gp-days"><span class="gp-day is-today" style="--i:0">Today</span><span class="gp-day is-next" style="--i:1">Tomorrow<i class="gp-ring"></i></span><span class="gp-day" style="--i:2"></span><span class="gp-day" style="--i:3"></span><span class="gp-day" style="--i:4"></span><span class="gp-day is-weekend" style="--i:5"></span><span class="gp-day is-weekend" style="--i:6"></span></div>
+    <div class="gp-bracket"><i></i><span>Routine care within 1 week</span></div>
+  </div>
+</div></div>
+
+<div><p class="lab">.lit tiles · a 240px photo, blurred, tinted, with grain</p>
+<div class="grid">
+  <div><div class="tile lit reveal" style="--lit-tint:linear-gradient(160deg, rgba(241,245,236,.5), rgba(175,196,165,.18))"><img class="lit-src" src="../assets/glass/lounge-s.webp" alt="">
+    <div class="gp gp-prov frost gp-rise"><div class="gp-who"><span class="gp-np gp-np--l">NP</span><div><b>Your nurse practitioner</b><small>Same provider, every visit</small></div></div>
+      <div class="gp-line"><i class="gp-line-track"></i><i class="gp-line-fill"></i><span class="gp-node" style="--i:0"><span class="gp-np">NP</span>Visit 1</span><span class="gp-node" style="--i:1"><span class="gp-np">NP</span>Visit 2</span><span class="gp-node" style="--i:2"><span class="gp-np">NP</span>Visit 3</span></div></div>
+  </div><p class="cap">.gp-prov on lounge-s.webp, sage tint</p></div>
+  <div><div class="tile lit reveal" style="--lit-tint:linear-gradient(160deg, rgba(238,243,235,.5), rgba(207,221,202,.18))"><img class="lit-src" src="../assets/glass/lounge-desk-s.webp" alt="">
+    <div class="gp gp-chat frost gp-rise"><div class="gp-who"><span class="gp-np">NP</span><b>Your care team</b></div>
+      <div class="gp-bubbles"><span class="gp-bubble is-me">Could I get my prescription refilled?</span><span class="gp-reply"><span class="gp-typing"><i></i><i></i><i></i></span><span class="gp-bubble is-team">Done. It’s been sent to your pharmacy.</span></span><span class="gp-note">✓ No visit needed</span></div></div>
+  </div><p class="cap">.gp-chat on lounge-desk-s.webp</p></div>
+  <div class="wide" style="grid-column:span 2"><div class="tile wide lit night reveal" style="--lit-tint:linear-gradient(160deg, rgba(60,96,52,.6), rgba(15,31,12,.86))"><img class="lit-src" src="../assets/glass/lounge-wide-s.webp" alt="">
+    <div class="gp gp-time frost gp-rise"><b>Time with your provider</b>
+      <div class="gp-bar"><div class="gp-row"><span>Walk-in clinic</span><span>5–10 min</span></div><div class="gp-bar-track"><i style="--gp-w:17%;--i:0"></i></div></div>
+      <div class="gp-bar"><div class="gp-row"><span>Family doctor</span><span>10–15 min</span></div><div class="gp-bar-track"><i style="--gp-w:25%;--i:1"></i></div></div>
+      <div class="gp-bar is-us"><div class="gp-row"><span>At Optimal</span><span>Longer, unrushed</span></div><div class="gp-bar-track"><i style="--gp-w:100%;--i:2"></i></div></div></div>
+  </div><p class="cap">.lit.night with a forest tint · .gp-time (the panes inside turn to night glass)</p></div>
+  <div class="wide" style="grid-column:span 2"><div class="tile wide lit reveal" style="--lit-tint:linear-gradient(165deg, rgba(246,243,236,.58), rgba(230,233,221,.28))"><img class="lit-src" src="../assets/glass/exam-s.webp" alt="">
+    <div class="gp gp-ref frost gp-rise"><b>Specialist referral</b>
+      <div class="gp-steps"><i class="gp-steps-track"></i><i class="gp-steps-fill"></i><span class="gp-step" style="--i:0"><i>✓</i>Referral made</span><span class="gp-step" style="--i:1"><i>✓</i>Appointment tracked</span><span class="gp-step" style="--i:2"><i>✓</i>Follow-up confirmed</span></div>
+      <span class="gp-capsule">Specialist visits are OHIP-covered</span></div>
+  </div><p class="cap">.gp-ref on exam-s.webp</p></div>
+  <div class="wide" style="grid-column:span 2"><div class="tile wide lit reveal" style="--lit-tint:linear-gradient(160deg, rgba(255,253,248,.55), rgba(241,233,216,.22))"><img class="lit-src" src="../assets/glass/reception-s.webp" alt="">
+    <div class="gp gp-visits gp-rise"><div class="frost gp-toggle"><i class="gp-toggle-thumb"></i><span class="gp-toggle-a">In clinic</span><span class="gp-toggle-b">Video</span></div>
+      <div class="frost gp-stage"><div class="gp-stage-clinic"><span class="gp-door"></span><b>At the clinic</b><small>Same provider</small></div><div class="gp-stage-video"><span class="gp-np gp-np--l">NP</span><span class="gp-pip">You</span><span class="gp-controls"><i></i><i></i><i></i></span></div></div></div>
+  </div><p class="cap">.gp-visits on reception-s.webp · the switch loops</p></div>
+</div></div>
+
+<div><p class="lab">Do and don't</p>
+<div class="pair">
+  <div><div class="ok lit"><img class="lit-src" src="../assets/glass/lounge-s.webp" alt=""><div class="frost">Glass over light</div></div><p class="verdict"><b>Do.</b> A photo or a lit tile behind every pane.</p></div>
+  <div><div class="flat"><div class="frost">Glass over flat cream</div></div><p class="verdict"><b>Don't.</b> Nothing to refract, so it reads as a grey box.</p></div>
+</div></div>
+
+<div><p class="lab">Tokens and classes</p><table>
+  <tr><td>.frost</td><td>The cream pane: blur 22, saturate 1.7, a hairline white edge, a soft sheen from the top left. Radius <code>--radius-frost</code> (22px).</td></tr>
+  <tr><td>.frost--solid</td><td>More opaque, for small text over a busy photo.</td></tr>
+  <tr><td>.frost--night · .night</td><td>Night glass for forest sections. Put <code>night</code> on the tile and everything inside follows.</td></tr>
+  <tr><td>.frost-capsule · -chip · -quote</td><td>Room labels, a status chip with <code>.frost-dot</code>, a review card.</td></tr>
+  <tr><td>.lit</td><td>Holds an <code>&lt;img class="lit-src"&gt;</code> (a 240px-wide photo) and takes <code>--lit-tint</code>. The photo is blurred 26px, scaled 1.3 and drifts slowly.</td></tr>
+  <tr><td>.gp-cal · -prov · -visits · -time · -ref · -chat</td><td>The six panels. Text inside is 13px or larger.</td></tr>
+  <tr><td>.reveal + data-rise · data-float</td><td>Plays once on scroll-in when optimal-glass.js is loaded. <code>--d</code> staggers by 90ms steps.</td></tr>
+</table></div>
+</div></body></html>

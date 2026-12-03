@@ -1,0 +1,976 @@
+/* Optimal · frosted glass (v1.6)
+ * Load after colors_and_type.css. Optional: assets/glass/optimal-glass.js (reveal on scroll).
+ *
+ * film.css has .glass, the forest pane that sits over the brand film.
+ * This file adds .frost, the cream pane for photos and "lit" tiles on light pages
+ * (and .frost--night for forest sections), the chrome that goes with it
+ * (.frost-capsule, .frost-chip, .frost-quote), the .lit tile, and six glass panels
+ * (.gp-*) that show how a promise works.
+ *
+ *   <div class="lit reveal">
+ *     <img class="lit-src" src="assets/glass/lounge-s.webp" alt="">
+ *     <div class="gp gp-prov frost gp-rise"> … </div>
+ *   </div>
+ *
+ * Frosted glass needs something behind it. Never put it on flat cream. */
+@property --gp-sweep {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 360deg;
+}
+:root {
+  --frost-bg: radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(150deg, rgba(255, 252, 247, 0.8), rgba(255, 252, 247, 0.52));
+  --frost-bg-solid: linear-gradient(150deg, rgba(255, 252, 247, 0.93), rgba(255, 252, 247, 0.78));
+  --frost-blur: blur(22px) saturate(1.7);
+  --frost-edge: rgba(255, 255, 255, 0.78);
+  --frost-top: rgba(255, 255, 255, 0.95);
+  --frost-shadow: rgba(20, 32, 18, 0.6);
+  --frost-ink: #0f1f0c;
+  --frost-muted: #4a5547;
+  --radius-frost: 22px;
+  --frost-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ---------- The pane ---------- */
+.frost,
+.gp,
+.gp *,
+.lit {
+  box-sizing: border-box;
+}
+.frost {
+  border-radius: var(--radius-frost);
+  color: var(--frost-ink);
+  background: var(--frost-bg);
+  -webkit-backdrop-filter: var(--frost-blur);
+  backdrop-filter: var(--frost-blur);
+  box-shadow: inset 0 0 0 1px var(--frost-edge), inset 0 1px 0 var(--frost-top), 0 30px 60px -32px var(--frost-shadow);
+}
+/* over a busy photo, when the pane holds small text */
+.frost--solid {
+  --frost-bg: var(--frost-bg-solid);
+}
+/* on forest sections and dark tiles */
+.frost--night,
+.night .frost {
+  --frost-ink: #f4f6ef;
+  --frost-muted: rgba(244, 246, 239, 0.72);
+  --frost-bg: radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+  --frost-edge: rgba(255, 255, 255, 0.22);
+  --frost-top: rgba(255, 255, 255, 0.3);
+  --frost-shadow: rgba(0, 0, 0, 0.7);
+}
+
+/* ---------- Chrome on photos ---------- */
+.frost-capsule {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: var(--radius-full, 9999px);
+  font: 600 13.5px/1.2 var(--font-sans, 'Public Sans', sans-serif);
+  letter-spacing: -0.02em;
+  color: #1c3118;
+}
+.frost-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 18px 11px 14px;
+  border-radius: 18px;
+  font: 400 13px/1.3 var(--font-sans, 'Public Sans', sans-serif);
+  letter-spacing: -0.02em;
+  color: #3d473a;
+}
+.frost-chip b {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #1c3118;
+}
+.frost-dot {
+  position: relative;
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--forest-700, #2c4e25);
+}
+.frost-dot::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(44, 78, 37, 0.5);
+  animation: gp-pulse 2.4s ease-out infinite;
+}
+.frost-quote {
+  padding: 18px 20px;
+  border-radius: 20px;
+  font-family: var(--font-sans, 'Public Sans', sans-serif);
+  letter-spacing: -0.02em;
+}
+.frost-quote q {
+  display: block;
+  margin: 8px 0 10px;
+  quotes: '\201C' '\201D';
+  font: 400 22px/1.22 var(--font-display, 'Castoro', serif);
+  letter-spacing: -0.02em;
+  color: #141a12;
+}
+.frost-quote small {
+  font-size: 13px;
+  color: #474747;
+}
+.frost-stars {
+  color: #e5a92f;
+  letter-spacing: 2px;
+  font-size: 13px;
+}
+[data-float] {
+  will-change: translate;
+}
+
+/* ---------- .lit: a tile lit by a blurred real photo, so the glass has something to refract ----------
+   <div class="lit" style="--lit-tint:linear-gradient(…)"><img class="lit-src" src="photo-240w.webp" alt=""> … </div>
+   The photo is a real <img> so its path resolves from the page, not from this file. */
+.lit {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.lit > .lit-src {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(26px) saturate(1.25);
+  transform: scale(1.3);
+  animation: gp-drift 20s ease-in-out infinite alternate;
+}
+.lit::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--lit-tint, linear-gradient(160deg, rgba(255, 252, 247, 0.35), rgba(255, 252, 247, 0.05))), var(--frost-grain);
+  background-blend-mode: normal, overlay;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lit > .lit-src,
+  .frost-dot::after {
+    animation: none;
+  }
+}
+
+/* ---------- Glass panels: small "how it works" figures on a frosted pane ---------- */
+.gp {
+  --gp-ink: #0f1f0c;
+  --gp-sub: #4a5547;
+  --gp-accent: #2c4e25;
+  --gp-accent-ink: #ffffff;
+  --gp-cell: rgba(225, 235, 218, 0.92);
+  --gp-cell-ink: #1a500f;
+  --gp-line: rgba(44, 78, 37, 0.16);
+  --gp-today: #ffffff;
+  --gp-today-ink: #1c3118;
+  --gp-today-edge: #1c3118;
+  --gp-bubble: #ffffff;
+  --gp-bubble-ink: #141a12;
+  --gp-halo: rgba(255, 252, 247, 0.92);
+  --gp-ring: rgba(26, 80, 18, 0.7);
+  max-width: calc(100% - 28px);
+  border-radius: 22px;
+  color: var(--gp-ink);
+  font-size: 14px;
+}
+.night .gp,
+.gp.night {
+  --gp-ink: #f4f6ef;
+  --gp-sub: rgba(244, 246, 239, 0.72);
+  --gp-accent: #d3e6c7;
+  --gp-accent-ink: #10200d;
+  --gp-cell: rgba(211, 230, 199, 0.16);
+  --gp-cell-ink: #e3f0da;
+  --gp-line: rgba(255, 255, 255, 0.2);
+  --gp-today: rgba(255, 255, 255, 0.94);
+  --gp-today-ink: #10200d;
+  --gp-today-edge: transparent;
+  --gp-bubble: rgba(255, 255, 255, 0.16);
+  --gp-bubble-ink: #f4f6ef;
+  --gp-halo: rgba(22, 40, 18, 0.95);
+  --gp-ring: rgba(211, 230, 199, 0.9);
+  --frost-ink: #f4f6ef;
+  --frost-bg: linear-gradient(150deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.06));
+  --frost-edge: rgba(255, 255, 255, 0.22);
+  --frost-top: rgba(255, 255, 255, 0.3);
+  --frost-shadow: rgba(0, 0, 0, 0.7);
+}
+.gp b {
+  font-weight: 600;
+}
+.gp-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.gp-np {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--gp-accent);
+  color: var(--gp-accent-ink);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.gp-np--l {
+  width: 44px;
+  height: 44px;
+  font-size: 13px;
+}
+.gp-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.gp-who b {
+  display: block;
+  font-size: 15.5px;
+}
+.gp-who small {
+  display: block;
+  font-size: 13.5px;
+  color: var(--gp-sub);
+}
+
+.gp-cal {
+  width: 440px;
+  padding: 20px 22px;
+}
+.gp-cal .gp-row b {
+  font-size: 16px;
+}
+.gp-cal .gp-row span {
+  font-size: 13.5px;
+  color: var(--gp-sub);
+}
+.gp-dow,
+.gp-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+.gp-dow {
+  margin-top: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gp-sub);
+  text-align: center;
+}
+.gp-days {
+  margin-top: 6px;
+}
+.gp-day {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  border-radius: 10px;
+  background: var(--gp-cell);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--gp-cell-ink);
+}
+.gp-day.is-today {
+  background: var(--gp-today);
+  box-shadow: inset 0 0 0 1.5px var(--gp-today-edge);
+  color: var(--gp-today-ink);
+}
+.gp-day.is-weekend {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--gp-line);
+}
+.gp-short {
+  display: none;
+}
+.gp-ring {
+  position: absolute;
+  inset: -8px -7px;
+  border: 2px solid var(--gp-ring);
+  border-radius: 50%;
+  transform: rotate(-3deg);
+  -webkit-mask: conic-gradient(from 40deg, #000 var(--gp-sweep), transparent 0);
+  mask: conic-gradient(from 40deg, #000 var(--gp-sweep), transparent 0);
+}
+.gp-bracket {
+  position: relative;
+  margin-top: 12px;
+  padding-top: 14px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--gp-accent);
+}
+.gp-bracket i {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 0;
+  height: 8px;
+  border: 1.5px solid var(--gp-line);
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+  transform-origin: left center;
+}
+
+.gp-prov {
+  width: 320px;
+  padding: 18px 20px 20px;
+}
+.gp-line {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  padding: 0 4px;
+}
+.gp-line-track,
+.gp-line-fill {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: 14px;
+  height: 2px;
+  border-radius: 2px;
+}
+.gp-line-track {
+  background: var(--gp-line);
+}
+.gp-line-fill {
+  background: var(--gp-accent);
+  transform-origin: left center;
+}
+.gp-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--gp-sub);
+}
+.gp-node .gp-np {
+  box-shadow: 0 0 0 4px var(--gp-halo);
+}
+
+.gp-visits {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  background: none;
+  box-shadow: none;
+}
+.gp-toggle {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 230px;
+  padding: 4px;
+  border-radius: 9999px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.gp-toggle span {
+  position: relative;
+  z-index: 1;
+  padding: 8px 0;
+  text-align: center;
+  color: var(--gp-sub);
+}
+.gp-toggle .gp-toggle-b {
+  color: var(--gp-accent-ink);
+}
+.gp-toggle-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 50%;
+  width: calc(50% - 4px);
+  border-radius: 9999px;
+  background: var(--gp-accent);
+}
+.gp-stage {
+  position: relative;
+  width: 290px;
+  height: 172px;
+  border-radius: 20px;
+}
+.gp-stage-video,
+.gp-stage-clinic {
+  position: absolute;
+  inset: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 13px;
+}
+.gp-stage-video {
+  background: radial-gradient(90% 90% at 50% 30%, #4a6a41, #1e3818);
+}
+.gp-stage-video .gp-np {
+  background: #fffcf7;
+  color: #2c4e25;
+}
+.gp-pip {
+  position: absolute;
+  right: 10px;
+  bottom: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 40px;
+  border-radius: 8px;
+  background: rgba(255, 252, 247, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+  font-size: 11px;
+  color: #fff;
+}
+.gp-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.gp-controls i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+}
+.gp-controls i:last-child {
+  background: #c8553d;
+}
+.gp-stage-clinic {
+  background: #fffcf7;
+  color: #0f1f0c;
+  opacity: 0;
+}
+.gp-stage-clinic b {
+  font-size: 15px;
+}
+.gp-stage-clinic small {
+  font-size: 13px;
+  color: #4a5547;
+}
+.gp-door {
+  position: relative;
+  width: 26px;
+  height: 34px;
+  margin-bottom: 4px;
+  border: 2px solid #2c4e25;
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0;
+}
+.gp-door::after {
+  content: '';
+  position: absolute;
+  right: 4px;
+  top: 16px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #2c4e25;
+}
+
+.gp-time {
+  width: 520px;
+  padding: 22px 26px 24px;
+}
+.gp-time > b {
+  display: block;
+  font-size: 16px;
+}
+.gp-bar {
+  margin-top: 16px;
+}
+.gp-bar .gp-row {
+  font-size: 14px;
+  color: var(--gp-sub);
+}
+.gp-bar.is-us .gp-row {
+  color: var(--gp-ink);
+  font-weight: 600;
+}
+.gp-bar-track {
+  height: 9px;
+  margin-top: 7px;
+  border-radius: 9999px;
+  background: var(--gp-line);
+}
+.gp-bar-track i {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: var(--gp-w);
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--gp-sub);
+  opacity: 0.8;
+  transform-origin: left center;
+}
+.gp-bar.is-us .gp-bar-track i {
+  opacity: 1;
+  background: linear-gradient(90deg, var(--gp-accent) 0%, var(--gp-accent) 72%, transparent 100%);
+}
+.gp-bar.is-us .gp-bar-track i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+  transform: translateX(-100%);
+}
+
+.gp-ref {
+  width: 600px;
+  padding: 22px 28px;
+}
+.gp-ref > b {
+  display: block;
+  font-size: 16px;
+}
+.gp-steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 20px;
+}
+.gp-steps-track,
+.gp-steps-fill {
+  position: absolute;
+  top: 15px;
+  left: 16.6%;
+  right: 16.6%;
+  height: 2px;
+}
+.gp-steps-track {
+  background: var(--gp-line);
+}
+.gp-steps-fill {
+  background: var(--gp-accent);
+  transform-origin: left center;
+}
+.gp-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--gp-ink);
+}
+.gp-step i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--gp-accent);
+  color: var(--gp-accent-ink);
+  font-style: normal;
+  font-size: 15px;
+  box-shadow: 0 0 0 5px var(--gp-halo);
+}
+.gp-capsule {
+  display: table;
+  margin: 18px auto 0;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  background: var(--gp-line);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gp-accent);
+}
+
+.gp-chat {
+  width: 320px;
+  padding: 16px 16px 18px;
+}
+.gp-chat .gp-who b {
+  font-size: 14.5px;
+}
+.gp-bubbles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.gp-bubble {
+  max-width: 84%;
+  padding: 10px 13px;
+}
+.gp-bubble.is-me {
+  align-self: flex-end;
+  border-radius: 16px 16px 4px 16px;
+  background: var(--gp-accent);
+  color: var(--gp-accent-ink);
+}
+.gp-reply {
+  position: relative;
+  align-self: flex-start;
+  max-width: 84%;
+}
+.gp-bubble.is-team {
+  display: block;
+  max-width: none;
+  border-radius: 16px 16px 16px 4px;
+  background: var(--gp-bubble);
+  color: var(--gp-bubble-ink);
+}
+.gp-typing {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  gap: 4px;
+  padding: 14px;
+  border-radius: 16px 16px 16px 4px;
+  background: var(--gp-bubble);
+  opacity: 0;
+}
+.gp-typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gp-sub);
+}
+.gp-note {
+  align-self: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--gp-accent);
+}
+@media (max-width: 640px) {
+  .gp-cal {
+    padding: 16px;
+  }
+  .gp-dow,
+  .gp-days {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .gp-dow span:nth-child(n + 6),
+  .gp-day.is-weekend {
+    display: none;
+  }
+  .gp-day {
+    height: 42px;
+    font-size: 10.5px;
+  }
+  .gp-full {
+    display: none;
+  }
+  .gp-short {
+    display: inline;
+  }
+  .gp-time {
+    padding: 18px 18px 20px;
+  }
+  .gp-bar .gp-row {
+    font-size: 13px;
+  }
+  .gp-ref {
+    padding: 18px 14px;
+  }
+  .gp-step {
+    font-size: 12px;
+  }
+  .gp-stage {
+    width: 250px;
+    height: 150px;
+  }
+}
+
+/* ---------- Motion ---------- 
+   Add class="reveal" to a tile or pane; assets/glass/optimal-glass.js adds .is-in
+   when it scrolls into view. Without the script nothing is hidden. */
+@keyframes gp-pulse {
+  from {
+    opacity: 0.9;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+@keyframes gp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes gp-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes gp-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes gp-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes gp-sweep {
+  from {
+    --gp-sweep: 0deg;
+  }
+  to {
+    --gp-sweep: 360deg;
+  }
+}
+@keyframes gp-float {
+  from {
+    translate: 0 -5px;
+  }
+  to {
+    translate: 0 6px;
+  }
+}
+@keyframes gp-drift {
+  from {
+    transform: translate3d(-3%, -2%, 0) scale(1.3);
+  }
+  to {
+    transform: translate3d(3%, 2%, 0) scale(1.38);
+  }
+}
+@keyframes gp-shimmer {
+  0%,
+  70% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+@keyframes gp-typing {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes gp-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes gp-thumb {
+  0%,
+  42% {
+    transform: translateX(0);
+  }
+  50%,
+  92% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+@keyframes gp-label-a {
+  0%,
+  42% {
+    color: var(--gp-sub);
+  }
+  50%,
+  92% {
+    color: var(--gp-accent-ink);
+  }
+  100% {
+    color: var(--gp-sub);
+  }
+}
+@keyframes gp-label-b {
+  0%,
+  42% {
+    color: var(--gp-accent-ink);
+  }
+  50%,
+  92% {
+    color: var(--gp-sub);
+  }
+  100% {
+    color: var(--gp-accent-ink);
+  }
+}
+@keyframes gp-show-b {
+  0%,
+  42% {
+    opacity: 0;
+  }
+  50%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .has-glass-js .reveal:not(.is-in) [data-rise],
+  .has-glass-js .reveal:not(.is-in) [data-float],
+  .has-glass-js .reveal:not(.is-in) .gp-rise,
+  .has-glass-js .reveal:not(.is-in) .gp-day,
+  .has-glass-js .reveal:not(.is-in) .gp-bracket span,
+  .has-glass-js .reveal:not(.is-in) .gp-node,
+  .has-glass-js .reveal:not(.is-in) .gp-step,
+  .has-glass-js .reveal:not(.is-in) .gp-capsule,
+  .has-glass-js .reveal:not(.is-in) .gp-bubble,
+  .has-glass-js .reveal:not(.is-in) .gp-note {
+    opacity: 0;
+  }
+  .has-glass-js .reveal:not(.is-in) .gp-line-fill,
+  .has-glass-js .reveal:not(.is-in) .gp-steps-fill,
+  .has-glass-js .reveal:not(.is-in) .gp-bracket i,
+  .has-glass-js .reveal:not(.is-in) .gp-bar-track i {
+    transform: scaleX(0);
+  }
+  .has-glass-js .reveal:not(.is-in) .gp-ring {
+    --gp-sweep: 0deg;
+  }
+
+  .has-glass-js .reveal.is-in [data-rise] {
+    animation: gp-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--d, 0) * 90ms + 80ms) both;
+  }
+  .has-glass-js .reveal.is-in [data-float] {
+    animation: gp-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--d, 0) * 90ms + 80ms) both,
+      gp-float 7s ease-in-out calc(var(--d, 0) * 0.4s + 1.2s) infinite alternate;
+  }
+
+  .has-glass-js .reveal.is-in .gp-rise {
+    animation: gp-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both;
+  }
+  .has-glass-js .reveal.is-in .gp-day {
+    animation: gp-pop 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.2) calc(0.45s + var(--i) * 60ms) both;
+  }
+  .has-glass-js .reveal.is-in .gp-ring {
+    animation: gp-sweep 0.9s cubic-bezier(0.55, 0.1, 0.25, 1) 1s both;
+  }
+  .has-glass-js .reveal.is-in .gp-bracket i {
+    animation: gp-grow 0.6s cubic-bezier(0.3, 0.7, 0.2, 1) 1.75s both;
+  }
+  .has-glass-js .reveal.is-in .gp-bracket span {
+    animation: gp-fade 0.5s ease 2.1s both;
+  }
+  .has-glass-js .reveal.is-in .gp-line-fill {
+    animation: gp-grow 1.3s cubic-bezier(0.4, 0.1, 0.3, 1) 0.55s both;
+  }
+  .has-glass-js .reveal.is-in .gp-node {
+    animation: gp-pop 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.2) calc(0.55s + var(--i) * 0.55s) both;
+  }
+  .has-glass-js .reveal.is-in .gp-toggle-thumb {
+    animation: gp-thumb 7s cubic-bezier(0.6, 0, 0.3, 1) 1.6s infinite;
+  }
+  .has-glass-js .reveal.is-in .gp-toggle-a {
+    animation: gp-label-a 7s cubic-bezier(0.6, 0, 0.3, 1) 1.6s infinite;
+  }
+  .has-glass-js .reveal.is-in .gp-toggle-b {
+    animation: gp-label-b 7s cubic-bezier(0.6, 0, 0.3, 1) 1.6s infinite;
+  }
+  .has-glass-js .reveal.is-in .gp-stage-clinic {
+    animation: gp-show-b 7s ease 1.6s infinite;
+  }
+  .has-glass-js .reveal.is-in .gp-bar-track i {
+    animation: gp-grow 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) calc(0.5s + var(--i) * 0.25s) both;
+  }
+  .has-glass-js .reveal.is-in .gp-bar.is-us .gp-bar-track i {
+    animation-duration: 1.5s;
+  }
+  .has-glass-js .reveal.is-in .gp-bar.is-us .gp-bar-track i::after {
+    animation: gp-shimmer 4.5s ease-in-out 2.6s infinite;
+  }
+  .has-glass-js .reveal.is-in .gp-steps-fill {
+    animation: gp-grow 1.3s cubic-bezier(0.4, 0.1, 0.3, 1) 0.6s both;
+  }
+  .has-glass-js .reveal.is-in .gp-step {
+    animation: gp-pop 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.2) calc(0.5s + var(--i) * 0.6s) both;
+  }
+  .has-glass-js .reveal.is-in .gp-capsule {
+    animation: gp-fade 0.5s ease 2.3s both;
+  }
+  .has-glass-js .reveal.is-in .gp-bubble.is-me {
+    animation: gp-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s both;
+  }
+  .has-glass-js .reveal.is-in .gp-typing {
+    animation: gp-typing 1.2s ease 1s both;
+  }
+  .has-glass-js .reveal.is-in .gp-typing i {
+    animation: gp-dot 0.9s ease-in-out infinite;
+  }
+  .has-glass-js .reveal.is-in .gp-typing i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .has-glass-js .reveal.is-in .gp-typing i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  .has-glass-js .reveal.is-in .gp-bubble.is-team {
+    animation: gp-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 2.15s both;
+  }
+  .has-glass-js .reveal.is-in .gp-note {
+    animation: gp-fade 0.5s ease 2.7s both;
+  }
+}
