@@ -1,7 +1,7 @@
 {
   "name": "optimal-design-system",
-  "version": "1.6.0",
-  "description": "Optimal Health (Barrie, ON) design system: tokens, type, voice, components, logos, the Forest night dark theme, the animated \"Into Range\" logo, the illustration layer, micrographs, and the Specimen plates and motion plates, and film with fluted glass, and frosted glass panes, lit tiles and glass panels.",
+  "version": "1.7.0",
+  "description": "Optimal Health (Barrie, ON) design system: tokens, type, voice, components, logos, the Forest night dark theme, the animated \"Into Range\" logo, the illustration layer, micrographs, and the Specimen plates and motion plates, and film with fluted glass, and frosted glass panes, lit tiles and glass panels, and realistic renders (people in real life, engraved twins and 3-D objects).",
   "license": "UNLICENSED",
   "private": true,
   "repository": {
@@ -31,7 +31,8 @@
     "./film.css": "./film.css",
     "./optimal-film.js": "./assets/film/optimal-film.js",
     "./glass.css": "./glass.css",
-    "./optimal-glass.js": "./assets/glass/optimal-glass.js"
+    "./optimal-glass.js": "./assets/glass/optimal-glass.js",
+    "./real_grade.py": "./tools/real_grade.py"
   },
   "sideEffects": [
     "*.css",

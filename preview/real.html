@@ -1,0 +1,80 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Realistic renders · people in real life, engraved twins, objects</title>
+<link href="https://fonts.googleapis.com/css2?family=Castoro:ital@0;1&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+ html,body{margin:0;padding:0;width:700px;background:#FFFCF7;font-family:'Public Sans',sans-serif;letter-spacing:-0.02em;color:#252525}
+ .wrap{padding:24px;display:flex;flex-direction:column;gap:24px}
+ .lab{font-size:11px;color:#76736D;text-transform:uppercase;font-weight:600;letter-spacing:.06em;margin:0 0 8px}
+ .note{font-size:12px;color:#76736D;line-height:1.5;border:1px dashed #76736D;border-radius:6px;padding:14px 16px}
+ .note b{color:#252525;font-weight:500}
+ .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+ figure{margin:0}
+ figure img{display:block;width:100%;border-radius:14px;object-fit:cover}
+ .ph img{aspect-ratio:16/9}
+ .ob img{aspect-ratio:1/1;border-radius:12px;box-shadow:inset 0 0 0 1px #E7E2D9;background:#FFFCF7}
+ .ob.wide img{aspect-ratio:3/2}
+ figcaption{margin:6px 2px 0;font:10.5px/1.35 ui-monospace,Menlo,monospace;color:#76736D}
+ .twin{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#fff}
+ .twin img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+ .twin .ink{mix-blend-mode:multiply}
+ .twin .photo{animation:develop 7s cubic-bezier(.4,0,.2,1) infinite}
+ @keyframes develop{0%,18%{opacity:0;filter:saturate(.2) brightness(1.25)}55%,88%{opacity:1;filter:none}100%{opacity:0;filter:saturate(.2) brightness(1.25)}}
+ @media (prefers-reduced-motion:reduce){.twin .photo{animation:none;opacity:1}}
+ .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .verdict{margin:6px 2px 0;font-size:12px;color:#76736D;line-height:1.45}
+ .verdict b{color:#252525;font-weight:600}
+ table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.45}
+ td{padding:8px 0;border-top:1px solid #E7E2D9;vertical-align:top}
+ td:first-child{font-weight:600;color:#2C4E25;width:150px;padding-right:14px}
+ .prompt{font:11px/1.55 ui-monospace,Menlo,monospace;color:#3d3b37;background:#F6F2EA;border-radius:10px;padding:14px 16px;white-space:pre-wrap}
+</style></head><body><div class="wrap">
+
+<div class="note"><b>Realistic renders are generated pictures made to read as real.</b> Two families: <b>people in real life</b> (35mm colour-negative film photographs of one recurring person in ordinary, non-clinic places) and <b>objects</b> (soft 3-D product renders on the brand cream). Real clinic photography still comes first for anything inside the clinic, and nothing here ever stands in for a clinic room, a clinician or a patient.</div>
+
+<div><p class="lab">People in real life · one man, one shoot, graded and grained</p>
+<div class="grid">
+  <figure class="ph"><img src="../assets/real/people/barbell.webp" alt="A man set over a loaded barbell in a gym"><figcaption>barbell · side-on, long lens, available light</figcaption></figure>
+  <figure class="ph"><img src="../assets/real/people/pullup.webp" alt="A man at the top of a pull-up, seen from behind"><figcaption>pullup · from behind, 85mm, no face</figcaption></figure>
+  <figure class="ph"><img src="../assets/real/people/kettlebell.webp" alt="A man carrying a kettlebell across a gym, a towel on his shoulder"><figcaption>kettlebell · between sets, never looking at camera</figcaption></figure>
+  <figure class="ph"><img src="../assets/real/people/run.webp" alt="A man running on a road beside a forest"><figcaption>run · Ontario road, summer morning</figcaption></figure>
+  <figure class="ph"><img src="../assets/real/people/steps.webp" alt="A man running up concrete steps"><figcaption>steps · bright, open shadows</figcaption></figure>
+  <figure class="ph"><img src="../assets/real/people/hands.webp" alt="Two chalked hands gripping a barbell"><figcaption>hands · detail frame, 100mm, no face</figcaption></figure>
+</div></div>
+
+<div><p class="lab">The engraved twin · the same frame, redrawn line for line</p>
+<div class="twin"><img class="ink" src="../assets/real/people/barbell-ink.webp" alt=""><img class="photo" src="../assets/real/people/barbell.webp" alt="A man set over a loaded barbell in a gym"></div>
+<p class="verdict"><b>Develop:</b> the photograph comes up out of its engraving, as a print comes up in the tray (decks), or turns back to ink as it scrolls away (landers). The twin is resized to the photograph's exact pixels so every line lies on its edge. Reduced motion shows the photograph.</p>
+<div class="pair" style="margin-top:10px">
+  <figure class="ph"><img src="../assets/real/people/pullup-ink.webp" alt="The pull-up photograph redrawn as a green-ink engraving"><figcaption>pullup-ink · green ink on white, multiplies onto cream</figcaption></figure>
+  <figure class="ph"><img src="../assets/real/people/pullup.webp" alt=""><figcaption>pullup · its photograph</figcaption></figure>
+</div></div>
+
+<div><p class="lab">Objects · soft 3-D renders on #FFFCF7, blank labels, sage accents</p>
+<div class="grid3">
+  <figure class="ob"><img src="../assets/real/objects/vials.webp" alt="Three blood collection tubes"><figcaption>vials</figcaption></figure>
+  <figure class="ob"><img src="../assets/real/objects/cuff.webp" alt="A sage-green blood pressure cuff"><figcaption>cuff</figcaption></figure>
+  <figure class="ob"><img src="../assets/real/objects/rx.webp" alt="A medication vial and a syringe"><figcaption>rx · wordmark composited, not drawn</figcaption></figure>
+  <figure class="ob wide"><img src="../assets/real/objects/med-inj.webp" alt="A vial and a syringe"><figcaption>med-inj · 3:2</figcaption></figure>
+  <figure class="ob wide"><img src="../assets/real/objects/med-oral-hcg.webp" alt="A jar of softgels, a vial and a syringe"><figcaption>med-oral-hcg · pair shares a frame</figcaption></figure>
+  <figure class="ob wide"><img src="../assets/real/objects/med-enclo.webp" alt="A jar of capsules"><figcaption>med-enclo</figcaption></figure>
+</div>
+<p class="verdict"><b>On cream, no box.</b> The background is matched to the exact cream and the frame feathered, so an object sits straight on a cream or white card with no seam.</p></div>
+
+<div><p class="lab">Where they go</p>
+<table>
+  <tr><td>Yes</td><td>Landers, decks, guides, emails and member pages. Paid ads only in frames with no face (his back, his hands, turned away) that pass the "nothing that looks AI" test.</td></tr>
+  <tr><td>Never</td><td>Organic Instagram or Facebook posts (realistic generated pictures need Meta's AI label, and Optimal posts nothing that carries it). The reception TV. A clinic room, a clinician or any staff member. A patient, a member, a testimonial, a before and after, or anything shown as someone's result.</td></tr>
+  <tr><td>Words</td><td>Never on the photograph itself: on the shade beside it, or in a capsule. The empty side of the frame is there for the headline.</td></tr>
+  <tr><td>Atmosphere</td><td>None staged: no breath vapour, smoke, haze, flying dust, lens flare, gels, neon, flash or golden-hour glow.</td></tr>
+</table></div>
+
+<div><p class="lab">The look, in the prompt</p>
+<div class="prompt">FILM LOOK: 35mm colour negative film, exposed generously: bright, open shadows, visible fine grain across the whole frame, soft contrast, gentle halation around the windows. Warm, natural colour. A frame from a warm-hearted independent film, not a gloomy one. No colour wash, no gels, no neon.</div>
+<div class="prompt" style="margin-top:10px">Soft 3-D product render in exactly the style, lighting, camera angle, materials and colours of the reference image: gently stylised realism, soft studio light, a faint contact shadow, seamless warm cream background (hex FFFCF7) with nothing else in it. … Absolutely no text, letters, numbers, logo or symbols anywhere; the label is blank. No hands, no people.</div>
+<p class="verdict">Full prompts, the shoot rules and the grade are in the README under v1.7. Finish every file with <code>tools/real_grade.py</code>.</p></div>
+
+</div></body></html>

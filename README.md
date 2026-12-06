@@ -9,6 +9,52 @@ The two surfaces share brand DNA — the same **dark forest green** (`#2C4E25`),
 
 ---
 
+## What's new in v1.7 (Dec 5, 2026)
+
+Realistic renders: generated pictures made to read as real, from the men's health lander and the TRT presentations. Two families, one finish.
+
+- **People in real life** (`assets/real/people/`): 35mm colour-negative photographs of one recurring man of about 48 in ordinary, non-clinic places (a commercial gym, an Ontario road, concrete steps), graded and grained to match each other. `barbell`, `pullup`, `kettlebell`, `run`, `steps`, `laces`, `hands`, plus the engraved twins `barbell-ink` and `pullup-ink`.
+- **Objects** (`assets/real/objects/`): soft 3-D product renders on the brand cream with sage-green caps and blank labels: `vials`, `cuff`, `rx`, and the three medication pictures `med-inj`, `med-oral-hcg`, `med-enclo` (3:2).
+- **`tools/real_grade.py`**: `photo` grades and grains a photograph, `ink` cuts its engraved twin (green ink on white, `--like` sizes it to the photograph), `object` matches a render's background to exact `#FFFCF7`, frames it and feathers the edge.
+- Preview: `preview/real.html`.
+
+This layer is the one place the brand uses grain on a photograph; "no grain filter" in Visual foundations still holds for real clinic photography.
+
+**Rules for people in real life**
+- Use them on landers, decks, guides, emails and member pages. In paid ads, only frames with no face (his back, his hands, turned away), and only if the frame passes the "nothing that looks AI" test.
+- Never on organic Instagram or Facebook posts: realistic generated pictures need Meta's AI label, and Optimal posts nothing that carries it. Use real photos, engravings or the 3-D figures there instead.
+- Never on the reception TV.
+- Never a clinic room, a clinician or any staff member, and never a patient, a member, a testimonial, a before and after, or anything shown as someone's result. Clinic spaces come only from real photographs.
+- One person, one shoot: the same man, the same washed dark grey t-shirt and black shorts in the gym (a dark olive canvas work jacket over a grey hoodie outside it), plain unbranded clothes. Make the first frame, then pass it as the image reference for every later frame, with "the same man as in the reference photograph".
+- Fit the way a man who has trained for years is fit: solid shoulders and legs, a normal waist, ordinary forearms. Not a bodybuilder, not a model. Real skin, pores, sweat, no retouching.
+- Candid: he never looks at the camera. A real training moment caught from the side of the room, or a quiet ordinary one.
+- Available light only, exposed generously: bright, warm, open shadows. Nothing staged in the air: no breath vapour, smoke, haze, flying dust, lens flare, gels, neon, flash or golden-hour glow.
+- Leave the frame's empty side (40 to 55 percent of it) for the headline. Words never sit on the photograph itself: they go on the shade beside it or in a capsule.
+- For a wide and a tall version of one moment, make the 16:9 master first and recompose the 9:16 from it as the reference, so it stays the same man.
+
+**Recipe for people**
+1. Generate with Higgsfield `gpt_image_2_6`, quality high, 2k, 16:9 (3:2 for detail frames). The prompt is in blocks: a one-line opening, THE MAN, SCENE, PLACE, CAMERA, FILM LOOK, COMPOSITION. The pull-up, verbatim:
+   > A sports photograph on 35mm film, taken by a sports photographer in a real gym. Not an advertisement. Nothing staged, nothing heroic. THE MAN: the same man as in the reference photograph: about 48, short cropped dark hair with grey through the sides, fit the way a man who has trained for years is fit, solid shoulders, a normal waist; not a bodybuilder. The same washed dark grey t-shirt and black shorts, unbranded. SCENE: he is doing pull-ups on a plain steel bar fixed across a rack, caught at the top of a pull with his chin just over the bar, elbows drawn down, shoulder blades together. He is seen from behind and a little to one side, so we see the back of his head, his shoulders and his back working under the damp t-shirt, not his face. PLACE: an ordinary commercial gym on a bright, clear morning: daylight pours in through large high windows beyond the rack, pale sage walls. Available light only: no flash, no smoke, no haze, no lens flare, not golden hour. CAMERA: level with his shoulders, 85mm lens, shallow depth of field: he and the bar are sharp, the gym beyond is soft. FILM LOOK: 35mm colour negative film, exposed generously: bright, open shadows, visible fine grain across the whole frame, soft contrast, gentle halation around the windows. Warm, natural colour. A frame from a warm-hearted independent film, not a gloomy one. No colour wash, no gels, no neon. COMPOSITION: 16:9 landscape … No text, no logos, no brand marks, no signage, no watermark, no other people.
+
+   Outside the gym, keep FILM LOOK and swap the opening for "A candid photograph … shot on 35mm colour negative film by a documentary photographer. Not an advertisement, nothing glossy."
+2. Finish: `python3 -I tools/real_grade.py photo master.png out.webp` (2000px, WebP 76). The grade is gamma .94, red 1.02, green 1.00, blue .975, contrast 1.12, colour 1.10, then grain sigma 4.5.
+3. The engraved twin: send the graded photograph as the first image and an existing twin (`assets/real/people/barbell-ink.webp`) as the second, same aspect ratio:
+   > Two pictures are attached. The FIRST is a photograph of {the scene}. The SECOND is a style reference only. Redraw the FIRST picture as a fine-line banknote intaglio engraving in the exact style of the SECOND: one dark green ink on pure white paper, drawn only with engraved lines, hatching and cross-hatching. No grey wash, no colour, no photographic texture, no solid black areas. Keep the FIRST picture's composition exactly, as if traced over it: the same man in the same pose at the same size and in the same position in the frame … every outline in the same place. The man carries the densest, darkest line work; the background is drawn lighter and more open; the empty side of the picture is very lightly drawn, almost bare paper. Do not add anything, do not remove anything, do not move or resize anything. No text, no border, no frame, no signature.
+
+   Then `python3 -I tools/real_grade.py ink twin.png out-ink.webp --like master.png`. Check that the two lie on each other before using the develop transition (photograph over its twin, the twin multiplied onto the page).
+
+**Rules for objects**
+- Soft 3-D renders, gently stylised, never a photograph of a real product: clear glass, brushed silver, matte sage-green caps, lids and plungers, on seamless `#FFFCF7` with a faint contact shadow.
+- Labels are blank. The model never draws text, numbers or a logo; if a label carries the wordmark, it is composited afterwards (as on `rx`).
+- No hands and no people: a hand makes it the people family.
+- Pass `assets/real/objects/rx.webp` (or the nearest object in the set) as the image reference so a new object matches the set. Make 1:1 masters with the subject centred and a generous margin; frame pairs (a product on its own and with an add-on) to one shared frame so they line up.
+- They sit straight on cream or white cards with no box, in kits, plan and option cards and "what's included" lists. On organic social, check the post screen's AI prompt first; an engraving is the safe choice.
+
+**Recipe for objects**
+1. Higgsfield `gpt_image_2_6`, 1:1, quality high, with the reference:
+   > Soft 3-D product render in exactly the style, lighting, camera angle, materials and colours of the reference image: gently stylised realism, soft studio light, a faint contact shadow, seamless warm cream background (hex FFFCF7) with nothing else in it. Subject: {the object, its materials and its sage-green parts, and a plain blank cream paper label}. Square frame, subject centred with generous empty margin all round. Absolutely no text, letters, numbers, logo or symbols anywhere; the label is blank. No hands, no people.
+2. Finish: `python3 -I tools/real_grade.py object master.png out.webp --aspect 1.5` (or `--aspect 1` for a square).
+
 ## What's new in v1.6 (Dec 2, 2026)
 
 Frosted glass, from the membership page redesign: cream glass panes over real clinic photos, tiles lit by a blurred photo, and six glass panels that show how a promise works.
@@ -401,6 +447,7 @@ These are served from `https://api.iconify.design/` via the `<iconify-icon>` web
 | `assets/illustration/` | Engraved plates, engravings and isometric figure stills (v1.2), WebP with transparency. |
 | `assets/textures/grain-1024.png` | Tileable film grain for social exports (v1.2). |
 | `assets/illustration/micrographs/` | Fluorescence and brightfield micrographs plus square field plates (v1.3), WebP. Grading script in `tools/micrograph_grade.py`. |
+| `assets/real/` | Realistic renders (v1.7): people in real life with engraved twins (`people/`) and soft 3-D object renders (`objects/`). Finished with `tools/real_grade.py`. |
 | `assets/logos/optimal-logo.js` | `<optimal-logo>` animated logo web component (v1.1). |
 | `assets/motion/` | "Into Range" logo renders, cream and forest green, 16:9 / 9:16 / 1:1 (v1.1). |
 | `index.html` | Gallery of every preview card and UI kit, served on GitHub Pages. |
