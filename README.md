@@ -13,11 +13,13 @@ The two surfaces share brand DNA — the same **dark forest green** (`#2C4E25`),
 
 Clinic photographs in better light: sixteen frames of the real clinic, relit as a bright morning and graded as one shoot.
 
+**v1.8.1, the same day: warmer, with a little film grain.** Peter found the first grade too close to the originals and too blue. Whites are now a warm cream, matched to the reference photographs he chose; the green tile is sage instead of teal; the light in the windows is cream instead of sky blue; and every size carries a very mild monochrome grain. Use these and drop any v1.8.0 copy: in the first `exam-room-wide` the relighting model had also misspelled the word on the wall screen. All reception and exam-room screens were put back from the original photographs.
+
 - **`assets/real/clinic/`**: ten views, wide (16:9), tall (4:5) or both, as WebP. Names are `<view>-<wide|tall>-<width>.webp`. Wide files come at 2400, 1400 and 800 px, tall files at 1600, 1000 and 560.
   - Wide and tall: `reception-lounge`, `lounge`, `lounge-window`, `exam-room`, `front-desk`, `staff-room`.
   - Wide only: `reception-hall`, `hall-treatment`. Tall only: `reception-screens`, `hall-door`.
-- **Full-size JPEGs** (2720 px wide, 1817 px tall frames) and the WebPs are in one ZIP on the [v1.8.0 release](https://github.com/Optimal-Research-Team/optimal-design-system/releases/tag/v1.8.0).
-- **`tools/clinic_grade.py`**: the shared colour pass.
+- **Full-size JPEGs** (2720 px wide, 1817 px tall frames) and the WebPs are in one ZIP on the [v1.8.1 release](https://github.com/Optimal-Research-Team/optimal-design-system/releases/tag/v1.8.1).
+- **`tools/clinic_grade.py`**: the shared colour pass, and `grain()`.
 - Preview: `preview/clinic-photos.html`, with a before and after.
 
 These are the first choice for any picture of the clinic. They replace the older crops in `assets/glass/` and `assets/images/` for new work.
@@ -30,9 +32,10 @@ These are the first choice for any picture of the clinic. They replace the older
 - The light was changed with an AI model, so organic Instagram and Facebook posts use the untouched originals.
 
 **Recipe**
-1. Relight with `nano-banana-3` at 2K, the photograph as the only reference. The prompt asks for the same photograph reshot at ten on a bright morning, about one stop brighter, with neutral white balance and soft daylight from the room's own windows, and locks the geometry: every object, edge, sign and letter stays where it is.
-2. Compare every frame with its original at full size: signs, screens, door labels, blinds. In `reception-hall-wide` the model shortened a window blind, so the original blind was put back.
-3. `python3 -I tools/clinic_grade.py relit/ graded/`.
+1. Relight with `nano-banana-3` at 2K, the photograph as the only reference. The prompt asks for the same photograph reshot at ten on a bright morning, about one stop brighter, with natural white balance and soft daylight from the room's own windows, and locks the geometry: every object, edge, sign and letter stays where it is.
+2. Compare every frame with its original at full size: signs, screens, door labels, blinds. In `reception-hall-wide` the model shortened a window blind, so the original blind was put back. It also redraws small lettering and cannot spell, so screens are always taken from the original.
+3. `python3 -I tools/clinic_grade.py relit/ graded/`. The pass finds each frame's own whites and moves them to one warm white (about L* 78, a* 3, b* 14), then turns down what is still blue.
+4. Resize, then `grain(image, seed)`, then save as WebP 86. Grain goes on last, at the size that is shown: grain on a master is averaged away when it is made smaller, and WebP 80 turns it into blotches.
 
 ## What's new in v1.7 (Dec 5, 2026)
 
@@ -43,7 +46,7 @@ Realistic renders: generated pictures made to read as real, from the men's healt
 - **`tools/real_grade.py`**: `photo` grades and grains a photograph, `ink` cuts its engraved twin (green ink on white, `--like` sizes it to the photograph), `object` matches a render's background to exact `#FFFCF7`, frames it and feathers the edge.
 - Preview: `preview/real.html`.
 
-This layer is the one place the brand uses grain on a photograph; "no grain filter" in Visual foundations still holds for real clinic photography.
+Clinic photographs carry a milder grain than these since v1.8.1.
 
 **Rules for people in real life**
 - Use them on landers, decks, guides, emails and member pages. In paid ads, only frames with no face (his back, his hands, turned away), and only if the frame passes the "nothing that looks AI" test.
@@ -364,7 +367,7 @@ No mono. No custom font beyond those four. Helvetica Neue appears only in the iO
 
 **Ring accents.** A signature detail: **thin elliptical rings** (`1.315px solid rgba(26,80,18,0.5)`) hand-drawn around key words (over "wellness", over "team", under "Frequently asked questions"). These are NOT SVG squiggles — they are simple CSS borders with `border-radius: 50%` positioned over text, sometimes rotated by a few degrees.
 
-**No illustration.** The brand does not use custom illustrations (except the single nurse vector on `/Icons/Frame-1`, which is a filler, not a system asset). It uses **real photography** — clinical portraits, natural imagery, candid members. Imagery vibe is **warm, softly desaturated, natural light**, often slightly green-biased. Never cool, never clinical-sterile stock, never black & white, no grain filter.
+**No illustration.** The brand does not use custom illustrations (except the single nurse vector on `/Icons/Frame-1`, which is a filler, not a system asset). It uses **real photography** — clinical portraits, natural imagery, candid members. Imagery vibe is **warm, softly desaturated, natural light**, often slightly green-biased. Never cool, never clinical-sterile stock, never black & white. Clinic photographs carry a very mild film grain, baked in at export (Peter, Dec 22, 2026); do not add a grain filter on top.
 
 **Animation.** The Figma doesn't specify motion. The one signature motion piece is the animated logo (see "What's new in v1.1"). Defaults for this system are conservative: **simple fades and 150–300ms transitions on the standard ease curve** (`cubic-bezier(.2,.7,.2,1)`). No bouncing, no spring, no parallax. Carousel advance is a slide + crossfade.
 
@@ -473,7 +476,7 @@ These are served from `https://api.iconify.design/` via the `<iconify-icon>` web
 | `assets/textures/grain-1024.png` | Tileable film grain for social exports (v1.2). |
 | `assets/illustration/micrographs/` | Fluorescence and brightfield micrographs plus square field plates (v1.3), WebP. Grading script in `tools/micrograph_grade.py`. |
 | `assets/real/` | Realistic renders (v1.7): people in real life with engraved twins (`people/`) and soft 3-D object renders (`objects/`). Finished with `tools/real_grade.py`. |
-| `assets/real/clinic/` | Photographs of the real clinic, relit and graded (v1.8). Colour pass in `tools/clinic_grade.py`. |
+| `assets/real/clinic/` | Photographs of the real clinic, relit, warmed and lightly grained (v1.8.1). Colour pass and grain in `tools/clinic_grade.py`. |
 | `assets/logos/optimal-logo.js` | `<optimal-logo>` animated logo web component (v1.1). |
 | `assets/motion/` | "Into Range" logo renders, cream and forest green, 16:9 / 9:16 / 1:1 (v1.1). |
 | `index.html` | Gallery of every preview card and UI kit, served on GitHub Pages. |
