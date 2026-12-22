@@ -1,4 +1,4 @@
-"""One colour pass and one coat of film grain for the clinic photographs (v1.8.1), run after the relight.
+"""One colour pass and one coat of film grain for the clinic photographs (v1.8.2), run after the relight.
 
     python3 -I tools/clinic_grade.py IN_DIR OUT_DIR [02 03 ...]     # reads IN_DIR/NN*.jpg or .png, writes OUT_DIR/NN.png
 
@@ -6,6 +6,9 @@ Arithmetic only, so nothing in the room can move. Each frame's own near-neutral 
 are measured in bands of lightness and moved to one warm white, so a frame shot in blue daylight and one shot under lamps
 come out as the same afternoon. What is still blue after that is turned down. The curve is a gentle print curve: soft
 whites, a little depth in the middle, blacks that are not quite black.
+
+evening(image, n) is the second step: a little warmer, oak and lamplight kept on the apricot side of yellow, warm greys,
+a soft glow at the lamps and panes, and the street behind the glass exposed brighter. go() runs both.
 
 grain(image, seed) is the film grain. It goes on last, at the size that will be shown: grain put on a master is averaged
 away when the picture is made smaller.
@@ -17,7 +20,7 @@ import sys
 from multiprocessing import Pool
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 np.seterr(all='ignore')  # NumPy on Apple silicon warns about matmul on clean input
 
@@ -53,6 +56,52 @@ def smooth(x, xs, ys):
     i = np.clip(np.searchsorted(xs, x, 'right')-1, 0, len(h)-1); t = (x-xs[i])/h[i]
     return ys[i]*(2*t**3-3*t**2+1)+h[i]*m[i]*(t**3-2*t**2+t)+ys[i+1]*(3*t**2-2*t**3)+h[i]*m[i+1]*(t**3-t**2)
 
+# --- the second step ---
+K2=np.array([0,20,40,60,78,90,97,100]); DA=np.array([.7,1.5,2.0,2.1,1.8,1.1,.5,.2]); DB=np.array([1.2,3.2,4.8,5.4,4.7,3.4,1.9,1.1])
+SX=np.array([0,12,30,55,75,90,100]); SY=np.array([0,10.6,28.0,54.6,76.2,91.2,99.0])
+def blur(x,r):
+    s=max(1,int(r/3)); h,w=x.shape; m=Image.fromarray(np.clip(x*255,0,255).astype('uint8')).resize((max(1,w//s),max(1,h//s)),Image.BOX)
+    return np.asarray(m.filter(ImageFilter.GaussianBlur(r/s)).resize((w,h),Image.BICUBIC),'float32')/255
+# the street behind the glass, exposed a stop and a half brighter, the way a camera set for the room would see it.
+# panes in full-size pixels; frames, plants and blinds are left alone
+PANE={'09':((2720,1530),[[(140,384),(625,482),(625,815),(140,815)],[(648,490),(980,556),(980,815),(648,815)]]),
+      '08':((1817,2272),[[(14,792),(436,877),(436,1200),(14,1200)]]),
+      '03':((2720,1530),[[(249,670),(268,690),(386,722),(386,1138),(249,1290)]])}
+OPEN={'09':.70,'08':.66,'03':.45}
+LIFT2={'06':.95,'07':.93,'08':.94,'09':.94}
+def street(lab,n):
+    if n not in PANE: return lab
+    from PIL import ImageDraw
+    (W,H),P=PANE[n]; h,w=lab.shape[:2]; m=Image.new('L',(w,h),0); d=ImageDraw.Draw(m)
+    for q in P: d.polygon([(x*w/W,y*h/H) for x,y in q],fill=255)
+    m=np.asarray(m.filter(ImageFilter.GaussianBlur(max(.6,1.3*w/W))),'float32')/255
+    L,a,b=lab[...,0],lab[...,1],lab[...,2]; y=np.arange(h,dtype='float32')[:,None]*H/h
+    if n in('09','08'):    # the ferns stand in front of the glass
+        top=768 if n=='09' else 1142; low=ss(y,top-6,top+10); fg=low*np.maximum(ss(-a,5,10)*(1-ss(L,68,82)),1-ss(L,26,44))
+        m=m*(1-np.clip(blur(fg,9*w/W)*2.6+fg,0,1))*(1-ss(y,top+22,top+46))
+    k=OPEN[n]*m; return np.stack([L+(97-L)*k,a*(1-.75*k)+.6*k,b*(1-.6*k)+3.4*k],-1)
+def evening(im,n='05',k=1.0,glow=1.0):
+    k=k*{'10':.6,'11':.55}.get(n,1)
+    lab=to_lab(np.asarray(im.convert('RGB'),'float32')/255); lab=street(lab,n); L,a,b=100*(np.clip(lab[...,0],0,100)/100)**LIFT2.get(n,1),lab[...,1],lab[...,2]; C=np.hypot(a,b)
+    green=ss(-a,1.5,7); f=k*(1-.6*ss(C,20,50))
+    a2=a+f*(1-.8*green)*np.interp(L,K2,DA); b2=b+f*(1-.15*green)*np.interp(L,K2,DB)
+    # grey cloth, stone and steel: warm greys, or they look blue beside the oak
+    b2=b2+k*3.0*(1-ss(b2,7,14))*(1-ss(-a2,1,3))*ss(L,30,48)*(1-ss(L,90,96)); a2=a2+k*.5*(1-ss(a2,.5,2.5))*(1-ss(-a2,1,3))
+    # the last cold greens in the glazed tile: to sage, by hue, whatever their strength
+    hue=np.degrees(np.arctan2(b2,a2))%360; teal=ss(hue,120,136)*(1-ss(hue,215,250))*(1-ss(np.hypot(a2,b2),17,27))*(1-(1-ss(L,40,52))*ss(np.hypot(a2,b2),11,16))
+    want=np.radians(118.); c=np.hypot(a2,b2)*(1-.12*teal); a2=a2*(1-teal)+c*np.cos(want)*teal; b2=b2*(1-teal)+c*np.sin(want)*teal
+    if n in('08','09'):    # the wall at the right mirrors the green screen: beside oak it reads as mint
+        x=np.linspace(0,1,L.shape[1],dtype='float32')[None,:]; g2=ss(x,.66,.74)*ss(-a2,1.5,4)*(1-ss(np.hypot(a2,b2),23,32))*ss(L,48,62); a2=a2*(1-.45*g2)
+    wood=ss(np.degrees(np.arctan2(b2,a2)),40,58)*(1-ss(np.degrees(np.arctan2(b2,a2)),88,104))*ss(np.hypot(a2,b2),14,22)*(1-ss(np.hypot(a2,b2),30,44)); a2=a2*(1+.05*k*wood); b2=b2*(1+.05*k*wood)
+    # oak and lamplight stay on the apricot side: nothing on the wall may turn lemon
+    h3=np.degrees(np.arctan2(b2,a2)); c3=np.hypot(a2,b2); lem=ss(h3,71,79)*(1-ss(h3,97,108))*ss(c3,9,16)*ss(L,40,55); h4=np.radians(h3-lem*np.clip(h3-73.5,0,12)*.62); a2,b2=c3*np.cos(h4),c3*np.sin(h4)
+    rgb=to_rgb(np.stack([smooth(L,SX,SY),a2,b2],-1)); H,W=L.shape
+    # lamps and panes: a soft warm bloom, near and wide, and very weak
+    hot=ss(L,93,98.5); g=.62*blur(hot,W*.009)+.38*blur(hot,W*.045); tint=np.array([1,.80,.56],'float32')
+    rgb=1-(1-rgb)*(1-glow*.17*(g*(1-hot))[...,None]*tint)
+    y,x=np.mgrid[0:H,0:W].astype('float32'); r=np.hypot((x/W-.5)/.5,(y/H-.5)/.5)/1.414; rgb=rgb*(1-.07*ss(r,.5,1.0))[...,None]
+    o=rgb*255+np.random.default_rng(int(n)).random(rgb.shape); return Image.fromarray(np.clip(o,0,255).astype('uint8'))
+
 def go(job):
     src, dst, n = job
     im = np.asarray(Image.open(sorted(glob.glob(f'{src}/{n}*'))[0]).convert('RGB'), 'float32')/255
@@ -79,7 +128,7 @@ def go(job):
     f = 1-wood*(1-f); a2, b2 = a2*f, b2*f
     out = to_rgb(np.stack([smooth(L, CX, CY), a2, b2], -1))
     out = out*255+np.random.default_rng(int(n)).random(out.shape)   # dithered, so walls do not band
-    Image.fromarray(np.clip(out, 0, 255).astype('uint8')).save(f'{dst}/{n}.png', compress_level=1); return n
+    evening(Image.fromarray(np.clip(out, 0, 255).astype('uint8')), n, 1.15).save(f'{dst}/{n}.png', compress_level=1); return n
 
 def grain(im, seed=0, amount=.7):
     """fine monochrome grain, strongest in the middle tones, nearly none in the whites and blacks"""
