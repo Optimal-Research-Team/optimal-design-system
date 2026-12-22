@@ -247,15 +247,15 @@ You can also run `git clone --depth 1 <url> .claude/skills/optimal-design-system
 **From a CDN.** jsDelivr serves the public repo. Pin a tag:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Optimal-Research-Team/optimal-design-system@v1.4.0/colors_and_type.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Optimal-Research-Team/optimal-design-system@v1.4.0/forest-night.css">
-<script src="https://cdn.jsdelivr.net/gh/Optimal-Research-Team/optimal-design-system@v1.4.0/assets/logos/optimal-logo.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Optimal-Research-Team/optimal-design-system@v1.8.2/colors_and_type.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Optimal-Research-Team/optimal-design-system@v1.8.2/forest-night.css">
+<script src="https://cdn.jsdelivr.net/gh/Optimal-Research-Team/optimal-design-system@v1.8.2/assets/logos/optimal-logo.js" defer></script>
 ```
 
 **From npm.** This installs straight from GitHub:
 
 ```bash
-npm i github:Optimal-Research-Team/optimal-design-system#v1.4.0
+npm i github:Optimal-Research-Team/optimal-design-system#v1.8.2
 ```
 
 ```js
