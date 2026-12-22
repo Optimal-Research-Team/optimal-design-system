@@ -1,4 +1,4 @@
-"""One colour pass and one coat of film grain for the clinic photographs (v1.8.2), run after the relight.
+"""One colour pass and one coat of film grain for the clinic photographs (v1.8.3), run after the relight.
 
     python3 -I tools/clinic_grade.py IN_DIR OUT_DIR [02 03 ...]     # reads IN_DIR/NN*.jpg or .png, writes OUT_DIR/NN.png
 
@@ -8,7 +8,8 @@ come out as the same afternoon. What is still blue after that is turned down. Th
 whites, a little depth in the middle, blacks that are not quite black.
 
 evening(image, n) is the second step: a little warmer, oak and lamplight kept on the apricot side of yellow, warm greys,
-a soft glow at the lamps and panes, and the street behind the glass exposed brighter. go() runs both.
+a soft glow at the lamps and panes, and the street behind the glass exposed brighter. Since v1.8.3 it also sets the
+exposure: medium bright, about six points of L* under v1.8.2, with cream whites instead of near-white ones. go() runs both.
 
 grain(image, seed) is the film grain. It goes on last, at the size that will be shown: grain put on a master is averaged
 away when the picture is made smaller.
@@ -58,7 +59,8 @@ def smooth(x, xs, ys):
 
 # --- the second step ---
 K2=np.array([0,20,40,60,78,90,97,100]); DA=np.array([.7,1.5,2.0,2.1,1.8,1.1,.5,.2]); DB=np.array([1.2,3.2,4.8,5.4,4.7,3.4,1.9,1.1])
-SX=np.array([0,12,30,55,75,90,100]); SY=np.array([0,10.6,28.0,54.6,76.2,91.2,99.0])
+# the exposure: medium bright. Walls and ceilings come down most, shadows hardly at all, so a room gets calmer, not murky
+SX=np.array([0,12,30,55,75,85,93,100.]); SY=np.array([1,10,26.5,50,69.5,78.5,85.5,93])
 def blur(x,r):
     s=max(1,int(r/3)); h,w=x.shape; m=Image.fromarray(np.clip(x*255,0,255).astype('uint8')).resize((max(1,w//s),max(1,h//s)),Image.BOX)
     return np.asarray(m.filter(ImageFilter.GaussianBlur(r/s)).resize((w,h),Image.BICUBIC),'float32')/255
@@ -67,8 +69,9 @@ def blur(x,r):
 PANE={'09':((2720,1530),[[(140,384),(625,482),(625,815),(140,815)],[(648,490),(980,556),(980,815),(648,815)]]),
       '08':((1817,2272),[[(14,792),(436,877),(436,1200),(14,1200)]]),
       '03':((2720,1530),[[(249,670),(268,690),(386,722),(386,1138),(249,1290)]])}
-OPEN={'09':.70,'08':.66,'03':.45}
-LIFT2={'06':.95,'07':.93,'08':.94,'09':.94}
+OPEN={'09':.60,'08':.56,'03':.38}
+# the lounge is the darkest room: a little more light there, so it sits beside reception
+LIFT2={'06':.93,'07':.90,'08':.92,'09':.92}
 def street(lab,n):
     if n not in PANE: return lab
     from PIL import ImageDraw
@@ -80,7 +83,7 @@ def street(lab,n):
         top=768 if n=='09' else 1142; low=ss(y,top-6,top+10); fg=low*np.maximum(ss(-a,5,10)*(1-ss(L,68,82)),1-ss(L,26,44))
         m=m*(1-np.clip(blur(fg,9*w/W)*2.6+fg,0,1))*(1-ss(y,top+22,top+46))
     k=OPEN[n]*m; return np.stack([L+(97-L)*k,a*(1-.75*k)+.6*k,b*(1-.6*k)+3.4*k],-1)
-def evening(im,n='05',k=1.0,glow=1.0):
+def evening(im,n='05',k=.65,glow=.5):
     k=k*{'10':.6,'11':.55}.get(n,1)
     lab=to_lab(np.asarray(im.convert('RGB'),'float32')/255); lab=street(lab,n); L,a,b=100*(np.clip(lab[...,0],0,100)/100)**LIFT2.get(n,1),lab[...,1],lab[...,2]; C=np.hypot(a,b)
     green=ss(-a,1.5,7); f=k*(1-.6*ss(C,20,50))
@@ -128,7 +131,7 @@ def go(job):
     f = 1-wood*(1-f); a2, b2 = a2*f, b2*f
     out = to_rgb(np.stack([smooth(L, CX, CY), a2, b2], -1))
     out = out*255+np.random.default_rng(int(n)).random(out.shape)   # dithered, so walls do not band
-    evening(Image.fromarray(np.clip(out, 0, 255).astype('uint8')), n, 1.15).save(f'{dst}/{n}.png', compress_level=1); return n
+    evening(Image.fromarray(np.clip(out, 0, 255).astype('uint8')), n).save(f'{dst}/{n}.png', compress_level=1); return n
 
 def grain(im, seed=0, amount=.7):
     """fine monochrome grain, strongest in the middle tones, nearly none in the whites and blacks"""

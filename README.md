@@ -15,12 +15,14 @@ Clinic photographs in better light: sixteen frames of the real clinic, relit as 
 
 **v1.8.1, the same day: warmer, with a little film grain.** Peter found the first grade too close to the originals and too blue. Whites are now a warm cream, matched to the reference photographs he chose; the green tile is sage instead of teal; the light in the windows is cream instead of sky blue; and every size carries a very mild monochrome grain. Use these and drop any v1.8.0 copy: in the first `exam-room-wide` the relighting model had also misspelled the word on the wall screen. All reception and exam-room screens were put back from the original photographs.
 
-**v1.8.2, the same day: one step warmer again, at Peter's request.** Apricot light on the oak, creamier whites, warm greys instead of cool ones, a soft warm glow at the lamps and windows, and a little more light in the lounge. The street behind the lounge and reception windows is exposed brighter, so the shop signs across the road fade out; nothing was removed. File names and sizes are the same in all three versions.
+**v1.8.2, the same day: one step warmer again, at Peter's request.** Apricot light on the oak, creamier whites, warm greys instead of cool ones, a soft warm glow at the lamps and windows, and a little more light in the lounge. The street behind the lounge and reception windows is exposed brighter, so the shop signs across the road fade out; nothing was removed. File names and sizes are the same in all four versions.
+
+**v1.8.3, the same day: medium bright. Use this set.** Peter found v1.8.2 too bright on the pages. The exposure comes down by about six points of L* (69.6 to 63.6 on average), most of it in the walls, ceilings and windows, so whites read as cream and nothing glares; the shadows barely move. The warmth and the grain stay. Replace any older copy: these go straight over it.
 
 - **`assets/real/clinic/`**: ten views, wide (16:9), tall (4:5) or both, as WebP. Names are `<view>-<wide|tall>-<width>.webp`. Wide files come at 2400, 1400 and 800 px, tall files at 1600, 1000 and 560.
   - Wide and tall: `reception-lounge`, `lounge`, `lounge-window`, `exam-room`, `front-desk`, `staff-room`.
   - Wide only: `reception-hall`, `hall-treatment`. Tall only: `reception-screens`, `hall-door`.
-- **Full-size JPEGs** (2720 px wide, 1817 px tall frames) and the WebPs are in one ZIP on the [v1.8.2 release](https://github.com/Optimal-Research-Team/optimal-design-system/releases/tag/v1.8.2).
+- **Full-size JPEGs** (2720 px wide, 1817 px tall frames) and the WebPs are in one ZIP on the [v1.8.3 release](https://github.com/Optimal-Research-Team/optimal-design-system/releases/tag/v1.8.3).
 - **`tools/clinic_grade.py`**: the shared colour pass, and `grain()`.
 - Preview: `preview/clinic-photos.html`, with a before and after.
 
@@ -36,7 +38,7 @@ These are the first choice for any picture of the clinic. They replace the older
 **Recipe**
 1. Relight with `nano-banana-3` at 2K, the photograph as the only reference. The prompt asks for the same photograph reshot at ten on a bright morning, about one stop brighter, with natural white balance and soft daylight from the room's own windows, and locks the geometry: every object, edge, sign and letter stays where it is.
 2. Compare every frame with its original at full size: signs, screens, door labels, blinds. In `reception-hall-wide` the model shortened a window blind, so the original blind was put back. It also redraws small lettering and cannot spell, so screens are always taken from the original.
-3. `python3 -I tools/clinic_grade.py relit/ graded/`. The pass finds each frame's own whites and moves them to one warm white (about L* 78, a* 3, b* 14), then turns down what is still blue. A second step, `evening()`, warms that to about a* 4, b* 16, keeps oak and lamplight on the apricot side of yellow, and adds the soft glow. The window panes are traced by hand for the three frames that look onto the street (`PANE`).
+3. `python3 -I tools/clinic_grade.py relit/ graded/`. The pass finds each frame's own whites and moves them to one warm white (about L* 78, a* 3, b* 14), then turns down what is still blue. A second step, `evening()`, warms that a little more, keeps oak and lamplight on the apricot side of yellow, adds the soft glow and sets the exposure (`SX`, `SY`): medium bright, whites near L* 80 to 90. The blind put back in step 2 has to be graded and set in after the first pass, or the frame loses it. The window panes are traced by hand for the three frames that look onto the street (`PANE`).
 4. Resize, then `grain(image, seed)`, then save as WebP 86. Grain goes on last, at the size that is shown: grain on a master is averaged away when it is made smaller, and WebP 80 turns it into blotches.
 
 ## What's new in v1.7 (Dec 5, 2026)
@@ -247,15 +249,15 @@ You can also run `git clone --depth 1 <url> .claude/skills/optimal-design-system
 **From a CDN.** jsDelivr serves the public repo. Pin a tag:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Optimal-Research-Team/optimal-design-system@v1.8.2/colors_and_type.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Optimal-Research-Team/optimal-design-system@v1.8.2/forest-night.css">
-<script src="https://cdn.jsdelivr.net/gh/Optimal-Research-Team/optimal-design-system@v1.8.2/assets/logos/optimal-logo.js" defer></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Optimal-Research-Team/optimal-design-system@v1.8.3/colors_and_type.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Optimal-Research-Team/optimal-design-system@v1.8.3/forest-night.css">
+<script src="https://cdn.jsdelivr.net/gh/Optimal-Research-Team/optimal-design-system@v1.8.3/assets/logos/optimal-logo.js" defer></script>
 ```
 
 **From npm.** This installs straight from GitHub:
 
 ```bash
-npm i github:Optimal-Research-Team/optimal-design-system#v1.8.2
+npm i github:Optimal-Research-Team/optimal-design-system#v1.8.3
 ```
 
 ```js
@@ -478,7 +480,7 @@ These are served from `https://api.iconify.design/` via the `<iconify-icon>` web
 | `assets/textures/grain-1024.png` | Tileable film grain for social exports (v1.2). |
 | `assets/illustration/micrographs/` | Fluorescence and brightfield micrographs plus square field plates (v1.3), WebP. Grading script in `tools/micrograph_grade.py`. |
 | `assets/real/` | Realistic renders (v1.7): people in real life with engraved twins (`people/`) and soft 3-D object renders (`objects/`). Finished with `tools/real_grade.py`. |
-| `assets/real/clinic/` | Photographs of the real clinic, relit, warmed and lightly grained (v1.8.2). Colour pass and grain in `tools/clinic_grade.py`. |
+| `assets/real/clinic/` | Photographs of the real clinic, relit, warmed and lightly grained, medium bright (v1.8.3). Colour pass and grain in `tools/clinic_grade.py`. |
 | `assets/logos/optimal-logo.js` | `<optimal-logo>` animated logo web component (v1.1). |
 | `assets/motion/` | "Into Range" logo renders, cream and forest green, 16:9 / 9:16 / 1:1 (v1.1). |
 | `index.html` | Gallery of every preview card and UI kit, served on GitHub Pages. |
