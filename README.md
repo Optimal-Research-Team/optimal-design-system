@@ -9,6 +9,31 @@ The two surfaces share brand DNA — the same **dark forest green** (`#2C4E25`),
 
 ---
 
+## What's new in v1.8 (Dec 22, 2026)
+
+Clinic photographs in better light: sixteen frames of the real clinic, relit as a bright morning and graded as one shoot.
+
+- **`assets/real/clinic/`**: ten views, wide (16:9), tall (4:5) or both, as WebP. Names are `<view>-<wide|tall>-<width>.webp`. Wide files come at 2400, 1400 and 800 px, tall files at 1600, 1000 and 560.
+  - Wide and tall: `reception-lounge`, `lounge`, `lounge-window`, `exam-room`, `front-desk`, `staff-room`.
+  - Wide only: `reception-hall`, `hall-treatment`. Tall only: `reception-screens`, `hall-door`.
+- **Full-size JPEGs** (2720 px wide, 1817 px tall frames) and the WebPs are in one ZIP on the [v1.8.0 release](https://github.com/Optimal-Research-Team/optimal-design-system/releases/tag/v1.8.0).
+- **`tools/clinic_grade.py`**: the shared colour pass.
+- Preview: `preview/clinic-photos.html`, with a before and after.
+
+These are the first choice for any picture of the clinic. They replace the older crops in `assets/glass/` and `assets/images/` for new work.
+
+**Rules for clinic photographs**
+- The rooms are real and stay as photographed. Crop only: never outpaint, add, remove or generate anything in a clinic room.
+- `exam-room` is shown whole. Its desk side (dark chair, sink, monitor, bare wall) is never used as a close-up.
+- In `front-desk`, crop the business cards out where the layout allows.
+- The drip is not given in the lounge, so no caption or placement should suggest it. Use the hall for the treatment step.
+- The light was changed with an AI model, so organic Instagram and Facebook posts use the untouched originals.
+
+**Recipe**
+1. Relight with `nano-banana-3` at 2K, the photograph as the only reference. The prompt asks for the same photograph reshot at ten on a bright morning, about one stop brighter, with neutral white balance and soft daylight from the room's own windows, and locks the geometry: every object, edge, sign and letter stays where it is.
+2. Compare every frame with its original at full size: signs, screens, door labels, blinds. In `reception-hall-wide` the model shortened a window blind, so the original blind was put back.
+3. `python3 -I tools/clinic_grade.py relit/ graded/`.
+
 ## What's new in v1.7 (Dec 5, 2026)
 
 Realistic renders: generated pictures made to read as real, from the men's health lander and the TRT presentations. Two families, one finish.
@@ -448,6 +473,7 @@ These are served from `https://api.iconify.design/` via the `<iconify-icon>` web
 | `assets/textures/grain-1024.png` | Tileable film grain for social exports (v1.2). |
 | `assets/illustration/micrographs/` | Fluorescence and brightfield micrographs plus square field plates (v1.3), WebP. Grading script in `tools/micrograph_grade.py`. |
 | `assets/real/` | Realistic renders (v1.7): people in real life with engraved twins (`people/`) and soft 3-D object renders (`objects/`). Finished with `tools/real_grade.py`. |
+| `assets/real/clinic/` | Photographs of the real clinic, relit and graded (v1.8). Colour pass in `tools/clinic_grade.py`. |
 | `assets/logos/optimal-logo.js` | `<optimal-logo>` animated logo web component (v1.1). |
 | `assets/motion/` | "Into Range" logo renders, cream and forest green, 16:9 / 9:16 / 1:1 (v1.1). |
 | `index.html` | Gallery of every preview card and UI kit, served on GitHub Pages. |
