@@ -1,6 +1,10 @@
-"""Blue sky in the lounge skylight (v1.8.4). The last step on the masters, before they are resized.
+"""The last step on the masters, before they are resized: a deeper middle (v1.8.5) and blue sky in the skylight (v1.8.4).
 
-    python3 tools/clinic_sky.py GRADED_DIR OUT_DIR      # NN-<view>.jpg in; the masters and every web size out
+    python3 tools/clinic_sky.py GRADED_DIR OUT_DIR [NN ...]   # NN-<view>.jpg in; the masters and every web size out
+
+deepen() is for every frame. It brings the middle tones down and keeps the whites clean, so a room reads medium bright and
+its oak and green tile keep their colour. An even cut in exposure turned the cream walls muddy. It goes before the sky, so
+the blue stays bright.
 
 The skylight is a real window in the ceiling. In the untouched photograph of the lounge window it shows a clear blue sky;
 the relight and the warm grade had turned it cream. This puts the sky back inside the panes and touches nothing else: the
@@ -31,7 +35,12 @@ GLASS = {
     '08': [(853.8, 251.4), (1078.8, 481.5), (951.2, 541.7), (715.0, 354.5)],
     '09': [(1315.7, 58.3), (1495.3, 243.0), (1393.3, 290.9), (1206.5, 141.9)],
 }
+DEEPER = [round(255*.97*(v/255)**1.35) for v in range(256)]*3
 WIDTHS = {'wide': (2400, 1400, 800), 'tall': (1600, 1000, 560)}
+
+
+def deepen(im):
+    return im.convert('RGB').point(DEEPER)
 
 
 def sky(im, n):
@@ -53,6 +62,8 @@ def web(im, name, out):
 
 if __name__ == '__main__':
     src, out = sys.argv[1:3]; os.makedirs(f'{out}/full', exist_ok=True); os.makedirs(f'{out}/web', exist_ok=True)
-    for n in sys.argv[3:] or GLASS:
-        f = glob.glob(f'{src}/{n}-*.jpg')[0]; name = os.path.basename(f)[:-4]; im = sky(Image.open(f), n)
+    for f in sorted(glob.glob(f'{src}/[0-9][0-9]-*.jpg')):
+        name = os.path.basename(f)[:-4]; n = name[:2]
+        if sys.argv[3:] and n not in sys.argv[3:]: continue
+        im = deepen(Image.open(f)); im = sky(im, n) if n in GLASS else im
         im.save(f'{out}/full/{name}.jpg', quality=95, subsampling=0); web(im, name, f'{out}/web'); print(name, flush=True)
